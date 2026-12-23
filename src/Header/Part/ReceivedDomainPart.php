@@ -63,7 +63,9 @@ class ReceivedDomainPart extends ReceivedPart
         $cps = $this->getComments();
         $commentPart = (!empty($cps)) ? $cps[0] : null;
 
-        $pattern = '~^(\[(IPv[64])?(?P<addr1>[a-f\d\.\:]+)\])?\s*(helo=)?(?P<name>[a-z0-9\-]+[a-z0-9\-\.]+)?\s*(\[(IPv[64])?(?P<addr2>[a-f\d\.\:]+)\])?$~i';
+        // the ':' after an 'IPv6' tag belongs to the tag, unless it's the start of
+        // a '::' in an address directly following it (e.g. '[ipv6::1]')
+        $pattern = '~^(\[(IPv[64](:(?!:[^:]))?)?(?P<addr1>[a-f\d\.\:]+)\])?\s*(helo=)?(?P<name>[a-z0-9\-]+[a-z0-9\-\.]+)?\s*(\[(IPv[64](:(?!:[^:]))?)?(?P<addr2>[a-f\d\.\:]+)\])?$~i';
         if ($commentPart !== null && \preg_match($pattern, $commentPart->getComment(), $matches)) {
             $this->value .= ' (' . $commentPart->getComment() . ')';
             $this->hostname = (!empty($matches['name'])) ? $matches['name'] : null;
